@@ -158,6 +158,58 @@ export function buildCar(color = '#c0c0c0') {
     return car;
 }
 
+function rockPedestal() {
+    // Socle de roche sombre facetté, cerclé d'un filet de glace lumineux
+    const geo = new THREE.CylinderGeometry(3.3, 3.9, 0.9, 22, 3);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i);
+        const k = y > 0.44 ? 0.08 : 0.32;
+        p.setX(i, p.getX(i) + (Math.random() - 0.5) * k);
+        p.setZ(i, p.getZ(i) + (Math.random() - 0.5) * k);
+        if (y < 0.44) p.setY(i, y + (Math.random() - 0.5) * 0.18);
+    }
+    geo.computeVertexNormals();
+    const rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0b1519, roughness: 0.75, metalness: 0.35, flatShading: true }));
+    rock.position.y = -0.37;
+    return rock;
+}
+
+function fadeTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+    grad.addColorStop(0, '#fff');
+    grad.addColorStop(0.55, '#777');
+    grad.addColorStop(1, '#000');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+}
+
+function iceFloorTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#061a22';
+    g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = 'rgba(150,235,255,0.16)';
+    for (let i = 0; i < 70; i++) {
+        g.lineWidth = Math.random() * 1.6;
+        g.beginPath();
+        let x = Math.random() * 512, y = Math.random() * 512;
+        g.moveTo(x, y);
+        for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 120; y += (Math.random() - 0.5) * 120; g.lineTo(x, y); }
+        g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 4);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
 function shadowTexture() {
     const c = document.createElement('canvas');
     c.width = c.height = 256;
@@ -194,7 +246,8 @@ function gridTexture() {
  * options: { color, controls, autoRotate, scrollZoom, accent }
  */
 export function mountShowroom(canvas, options = {}) {
-    const opts = { color: '#c0c0c0', controls: false, autoRotate: true, scrollZoom: false, accent: 0x3ea6ff, ...options };
+    const opts = { color: '#c0c0c0', controls: false, autoRotate: true, scrollZoom: false, accent: 0x7fe7f2, theme: 'ice', ...options };
+    const ice = opts.theme === 'ice';
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -203,7 +256,7 @@ export function mountShowroom(canvas, options = {}) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x05070b, 9, 26);
+    scene.fog = new THREE.Fog(ice ? 0x04141b : 0x05070b, ice ? 12 : 9, ice ? 30 : 26);
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -222,18 +275,21 @@ export function mountShowroom(canvas, options = {}) {
     const rim = new THREE.PointLight(opts.accent, 14, 14);
     rim.position.set(-5, 4.5, -4);
     scene.add(rim);
-    const warm = new THREE.PointLight(0xffb36b, 18, 10);
+    const warm = new THREE.PointLight(ice ? 0xffd9e4 : 0xffb36b, 18, 10);
     warm.position.set(3, 1.5, -4);
     scene.add(warm);
 
-    // sol : grille lumineuse + plateau tournant
-    const grid = gridTexture();
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ map: grid, metalness: 0.6, roughness: 0.35 }));
+    // sol : grille lumineuse (thème classique) ou eau glacée sombre qui se fond dans le décor (thème glace)
+    const grid = ice ? iceFloorTexture() : gridTexture();
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(ice ? 11 : 30, 64), new THREE.MeshStandardMaterial(ice
+        ? { map: grid, alphaMap: fadeTexture(), transparent: true, metalness: 0.9, roughness: 0.18, depthWrite: false }
+        : { map: grid, metalness: 0.6, roughness: 0.35 }));
     floor.rotation.x = -Math.PI / 2;
+    floor.position.y = ice ? -0.6 : 0;
     floor.receiveShadow = true;
     scene.add(floor);
-    const turntable = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.08, 96), new THREE.MeshStandardMaterial({ color: 0x0d1118, metalness: 0.9, roughness: 0.2 }));
-    turntable.position.y = 0.04;
+    const turntable = ice ? rockPedestal() : new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.08, 96), new THREE.MeshStandardMaterial({ color: 0x0d1118, metalness: 0.9, roughness: 0.2 }));
+    if (!ice) turntable.position.y = 0.04;
     turntable.receiveShadow = true;
     scene.add(turntable);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.018, 8, 160), new THREE.MeshBasicMaterial({ color: opts.accent }));
@@ -257,11 +313,12 @@ export function mountShowroom(canvas, options = {}) {
     const pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
         pos[i * 3] = (Math.random() - 0.5) * 20;
+        if (ice) pos[i * 3 + 1] = Math.random() * 9;
         pos[i * 3 + 1] = Math.random() * 6;
         pos[i * 3 + 2] = (Math.random() - 0.5) * 20;
     }
     pts.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const particles = new THREE.Points(pts, new THREE.PointsMaterial({ color: opts.accent, size: 0.035, transparent: true, opacity: 0.7 }));
+    const particles = new THREE.Points(pts, new THREE.PointsMaterial({ color: ice ? 0xe8fbff : opts.accent, size: ice ? 0.045 : 0.035, transparent: true, opacity: 0.7, depthWrite: false }));
     scene.add(particles);
 
     let controls = null;
@@ -277,7 +334,7 @@ export function mountShowroom(canvas, options = {}) {
         controls.autoRotateSpeed = 1.2;
     }
 
-    const state = { driving: false, speed: 0, mouseX: 0, mouseY: 0, scroll: 0, targetColor: new THREE.Color(opts.color) };
+    const state = { spin: 0, driving: false, speed: 0, mouseX: 0, mouseY: 0, scroll: 0, targetColor: new THREE.Color(opts.color) };
     window.addEventListener('pointermove', (e) => {
         state.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
         state.mouseY = (e.clientY / window.innerHeight) * 2 - 1;
@@ -293,8 +350,10 @@ export function mountShowroom(canvas, options = {}) {
             camera.aspect = w / h;
             // Accueil : on décale la voiture vers la droite pour laisser la place au texte
             if (opts.shiftRight && w > 900) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
+            // Mobile : la voiture remonte au-dessus de la carte d'infos
+            else if (opts.shiftRight && w < 700) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
             else camera.clearViewOffset();
-            camera.fov = w < 700 ? 42 : 32;
+            camera.fov = w < 700 ? (opts.shiftRight ? 52 : 42) : 32;
             camera.updateProjectionMatrix();
         }
     }
@@ -316,6 +375,12 @@ export function mountShowroom(canvas, options = {}) {
         car.position.y = Math.sin(t * 22) * 0.006 * state.speed;
         car.userData.paint.color.lerp(state.targetColor, dt * 4);
         particles.rotation.y += dt * 0.03;
+        if (ice) {
+            // neige qui tombe doucement
+            for (let i = 1; i < pos.length; i += 3) { pos[i] -= dt * 0.25; if (pos[i] < -0.5) pos[i] = 9; }
+            pts.attributes.position.needsUpdate = true;
+        }
+        if (state.spin > 0.001) { const d = state.spin * dt * 5; stage.rotation.y += d; state.spin -= d; }
 
         if (controls) {
             controls.update();
@@ -339,6 +404,7 @@ export function mountShowroom(canvas, options = {}) {
     return {
         setColor(hex) { state.targetColor.set(hex); },
         toggleDrive() { state.driving = !state.driving; return state.driving; },
+        spin(turns = 1) { state.spin += Math.PI * 2 * turns; },
         setAutoRotate(on) { if (controls) controls.autoRotate = on; else opts.autoRotate = on; },
     };
 }

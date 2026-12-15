@@ -1,13 +1,29 @@
 {
   "version": 2,
   "framework": null,
+  "buildCommand": "echo 'Aucun build front necessaire'",
+  "outputDirectory": "public",
   "functions": {
-    "api/index.php": { "runtime": "vercel-php@0.9.0" }
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0"
+    }
   },
   "routes": [
-    { "src": "/(css|js|images|vendor)/(.*)", "dest": "/public/$1/$2" },
-    { "src": "/(favicon\\.ico|robots\\.txt)", "dest": "/public/$1" },
-    { "src": "/(.*)", "dest": "/api/index.php" }
+    {
+      "src": "/(index\\.php)?",
+      "dest": "/api/index.php"
+    },
+    {
+      "src": "/\\.htaccess",
+      "dest": "/api/index.php"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
   ],
   "env": {
     "APP_NAME": "AutoPrestige CI",
