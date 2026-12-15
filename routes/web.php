@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('/voitures', [ShopController::class, 'index'])->name('cars.index');
 Route::get('/voitures/{slug}', [ShopController::class, 'show'])->name('cars.show');
+Route::get('/comparer', [ShopController::class, 'compare'])->name('compare');
 Route::get('/contact', [ShopController::class, 'contact'])->name('contact');
 Route::post('/reservation', [ShopController::class, 'reserve'])->name('reserve')->middleware('throttle:10,1');
 

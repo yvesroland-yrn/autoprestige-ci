@@ -2,71 +2,63 @@
 
 @section('content')
 @php
-    $slides = ($featured->isNotEmpty() ? $featured : collect([$hero]))->filter()->values()->map(fn ($c) => [
-        'brand' => $c->brand,
-        'model' => $c->model,
-        'sub' => trim($c->year.' · '.$c->body_type.($c->power_hp ? ' · '.$c->power_hp.' ch' : '')),
-        'notes' => mb_strtolower(collect([$c->fuel, $c->range_km ? $c->range_km.' km d\'autonomie' : null, $c->transmission])->filter()->join(', ')),
-        'price' => $c->price_formatted,
-        'color' => $c->color_hex,
-        'image' => $c->image_url,
-        'url' => route('cars.show', $c->slug),
-    ]);
-    $first = $slides->first();
+    $slides = $featured->filter(fn ($c) => $c->image_url)->values();
+    $first = $slides->first() ?? $hero;
+    $slideData = $slides->map(fn ($c) => ['img' => $c->image_url, 'name' => $c->name, 'price' => $c->price_formatted, 'monthly' => $c->monthly_formatted, 'url' => route('cars.show', $c->slug)])->values();
 @endphp
-<header class="showcase" id="showcase" data-slides='@json($slides)'>
-    <div class="scene-wrap">
-        <canvas id="heroScene" data-showroom data-scroll data-shift data-color="{{ $first['color'] ?? '#c9c4bc' }}"></canvas>
-    </div>
-    <div class="container showcase-inner">
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div>
+                <div class="eyebrow">Abidjan · {{ $count }} véhicules disponibles</div>
+                <h1 style="margin-top:16px">Votre voiture, <span class="accent">sans surprise.</span></h1>
+                <p class="lead">De vraies photos, des prix clairs en FCFA, votre mensualité calculée en direct et l'essai gratuit devant chez vous.</p>
+            </div>
+            <form class="quick-search" action="{{ route('cars.index') }}" method="get">
+                <select name="max" aria-label="Budget">
+                    <option value="">Tous budgets</option>
+                    @foreach ([20000000, 25000000, 35000000, 50000000] as $m)<option value="{{ $m }}">Jusqu'à {{ number_format($m / 1000000, 0) }} M FCFA</option>@endforeach
+                </select>
+                <select name="fuel" aria-label="Énergie">
+                    <option value="">Toutes énergies</option>
+                    @foreach ($fuels as $f)<option>{{ $f }}</option>@endforeach
+                </select>
+                <button class="btn btn-dark">Voir les voitures</button>
+            </form>
+        </div>
         @if ($first)
-        <article class="stone" id="stone">
-            <div class="stone-body" data-stone>
-                <div class="eyebrow" data-f="brand">{{ $first['brand'] }}</div>
-                <h1 data-f="model">{{ $first['model'] }}</h1>
-                <div class="sub" data-f="sub">{{ $first['sub'] }}</div>
-                <p class="notes" data-f="notes">{{ $first['notes'] }}</p>
-                <div class="price" data-f="price">{{ $first['price'] }}</div>
+        <a href="{{ route('cars.show', $first->slug) }}" class="hero-photo" id="heroPhoto" data-slides='@json($slideData)'>
+            @if ($first->image_url)<img src="{{ $first->image_url }}" alt="{{ $first->name }}, photo réelle">@endif
+            @if ($slides->count() > 1)
+                <div class="hero-dots">@foreach ($slides as $i => $s)<button type="button" class="{{ $i === 0 ? 'on' : '' }}" data-go="{{ $i }}" aria-label="{{ $s->name }}"></button>@endforeach</div>
+            @endif
+            <div class="hero-tag">
+                <div>
+                    <strong data-h="name">{{ $first->name }}</strong>
+                    <span class="monthly">dès <b data-h="monthly">{{ $first->monthly_formatted }}</b>/mois</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="price" data-h="price">{{ $first->price_formatted }}</div>
+                    <span class="stock">En stock</span>
+                </div>
             </div>
-            <div class="stone-actions">
-                <a href="{{ $first['url'] }}" class="btn btn-primary" data-f-href="url">Découvrir en 3D</a>
-                <a href="{{ route('contact') }}" class="link-under">Réserver un essai gratuit</a>
-            </div>
-        </article>
+        </a>
         @endif
     </div>
-    <div class="showcase-title">Showroom digital · Abidjan · {{ $count }} véhicules · {{ $brands }} marques</div>
-    @if ($slides->count() > 1)
-    <div class="rail">
-        <button class="rail-arrow" data-prev aria-label="Modèle précédent">←</button>
-        <div class="rail-thumbs">
-            @foreach ($slides as $i => $s)
-                <button class="rail-thumb {{ $i === 0 ? 'active' : '' }}" data-go="{{ $i }}" aria-label="{{ $s['brand'] }} {{ $s['model'] }}" style="background:{{ $s['color'] }}">
-                    @if ($s['image'])<img src="{{ $s['image'] }}" alt="" loading="lazy">@endif
-                </button>
-            @endforeach
-        </div>
-        <span class="rail-count"><b data-idx>01</b> / {{ str_pad($slides->count(), 2, '0', STR_PAD_LEFT) }}</span>
-        <button class="rail-arrow" data-next aria-label="Modèle suivant">→</button>
-        <div class="rail-progress"><i></i></div>
+    <div class="container trust">
+        <div><strong>Photos réelles</strong><span>Chaque voiture est photographiée chez nous, pas de photo de catalogue.</span></div>
+        <div><strong>Essai à domicile</strong><span>On vient avec la voiture à Abidjan, au créneau de votre choix.</span></div>
+        <div><strong>Crédit en direct</strong><span>Votre mensualité en FCFA, calculée avant de vous déplacer.</span></div>
+        <div><strong>Devis WhatsApp</strong><span>Prix, financement et options envoyés en un message.</span></div>
     </div>
-    @endif
-</header>
+</section>
 
-<div class="marquee">
-    <div class="marquee-track">
-        @for ($i = 0; $i < 2; $i++)
-            <span>BYD</span><span>CHANGAN</span><span>TOYOTA</span><span>MERCEDES-BENZ</span><span>HYUNDAI</span><span>TESLA</span><span>GEELY</span><span>KIA</span>
-        @endfor
-    </div>
-</div>
-
-<section>
+<section style="padding-top:40px">
     <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
             <div>
-                <div class="eyebrow">Arrivages récents</div>
-                <h2>Nos modèles <span class="gradient-text">vedettes</span></h2>
+                <div class="eyebrow">En stock maintenant</div>
+                <h2>Disponibles tout de suite, prix affichés.</h2>
             </div>
             <a href="{{ route('cars.index') }}" class="btn btn-ghost">Tout le stock →</a>
         </div>
@@ -78,33 +70,23 @@
     </div>
 </section>
 
-<section id="configurateur">
+<section class="section-dark" id="outils">
     <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
             <div>
-                <div class="eyebrow">Configurateur</div>
-                <h2>Choisissez votre <span class="gradient-text">teinte</span></h2>
+                <div class="eyebrow">Outils exclusifs</div>
+                <h2>Décidez avec les vrais chiffres.</h2>
             </div>
-            <p class="muted" style="max-width:40ch">Faites pivoter la voiture à la souris ou au doigt, zoomez, et testez les couleurs disponibles en temps réel.</p>
+            <p class="muted" style="max-width:40ch">Mensualité, économies de carburant, comparaison point par point : tout se calcule ici, avant même de nous appeler.</p>
         </div>
-        <div class="configurator reveal">
-            <div class="viewer scene-wrap">
-                <canvas id="configScene" data-showroom data-controls data-color="#2a4a9a"></canvas>
-                <div class="hint">🖱️ Glisser pour tourner · molette pour zoomer</div>
-            </div>
-            <div class="panel">
-                <div>
-                    <div class="eyebrow">Peinture</div>
-                    <h3 style="font-size:1.6rem;margin-top:6px" data-color-label>Bleu Outremer</h3>
-                </div>
-                <div class="swatches">
-                    @foreach ([['#2a4a9a','Bleu Outremer'],['#c9c4bc','Gris Aurore'],['#121316','Noir Onyx'],['#e6e6e3','Blanc Glacier'],['#8e1b22','Rouge Carmin'],['#4f5d6e','Bleu Acier'],['#2f5a3c','Vert Forêt'],['#c8a24a','Or Sahel']] as $i => [$hex, $name])
-                        <button class="swatch {{ $i === 0 ? 'active' : '' }}" style="background:{{ $hex }}" data-target="configScene" data-color-swatch="{{ $hex }}" data-color-name="{{ $name }}" aria-label="{{ $name }}"></button>
-                    @endforeach
-                </div>
-                <button class="btn btn-ghost" data-target="configScene" data-drive><span>Démarrer le moteur</span></button>
-                <p class="muted">Peinture nacrée avec vernis céramique, jantes alliage diamantées et signature lumineuse LED. Toutes nos voitures sont livrées avec carte grise, contrôle technique et garantie.</p>
-                <a href="{{ route('cars.index') }}" class="btn btn-primary" style="justify-content:center">Trouver ce modèle</a>
+        <div class="tools">
+            @include('partials.finance', ['cars' => $all])
+            <div style="display:grid;gap:20px">
+                @include('partials.savings')
+                <a href="{{ route('compare') }}" class="tool" style="display:flex;justify-content:space-between;align-items:center;gap:20px">
+                    <div><div class="eyebrow">Comparateur</div><h3 style="margin-top:6px">Mettez 3 voitures côte à côte</h3><p class="muted">Prix, mensualité, puissance, autonomie : le meilleur chiffre est mis en avant.</p></div>
+                    <span class="arrow">→</span>
+                </a>
             </div>
         </div>
     </div>
@@ -112,34 +94,30 @@
 
 <section>
     <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
             <div>
-                <div class="eyebrow">Pourquoi nous</div>
-                <h2>Acheter <span class="gradient-text">l'esprit tranquille</span></h2>
+                <div class="eyebrow">Comment ça marche</div>
+                <h2>De l'écran au volant en 4 étapes.</h2>
             </div>
         </div>
-        <div class="features">
-            <div class="feature reveal" data-tilt><div class="icon">🛡️</div><h3>Garantie incluse</h3><p class="muted">Chaque véhicule est contrôlé en 120 points et garanti jusqu'à 2 ans.</p></div>
-            <div class="feature reveal" data-tilt><div class="icon">💳</div><h3>Paiement flexible</h3><p class="muted">Comptant, Mobile Money, virement ou financement en plusieurs mensualités.</p></div>
-            <div class="feature reveal" data-tilt><div class="icon">🚚</div><h3>Livraison rapide</h3><p class="muted">Livraison à domicile à Abidjan et dans tout le pays, papiers prêts.</p></div>
-            <div class="feature reveal" data-tilt><div class="icon">⚡</div><h3>Experts électrique</h3><p class="muted">Installation de borne de recharge et formation à la prise en main.</p></div>
+        <div class="steps">
+            <div class="step"><h3>Choisissez</h3><p class="muted">Vraies photos, prix et fiche complète de chaque voiture en stock.</p></div>
+            <div class="step"><h3>Simulez</h3><p class="muted">Apport, durée, mensualité : vous savez exactement où vous allez.</p></div>
+            <div class="step"><h3>Essayez chez vous</h3><p class="muted">Un conseiller vient avec la voiture, au jour et à l'heure choisis.</p></div>
+            <div class="step"><h3>Roulez</h3><p class="muted">Papiers prêts, livraison partout en Côte d'Ivoire.</p></div>
         </div>
     </div>
 </section>
 
-<section>
+<section style="padding-top:0">
     <div class="container">
-        <div class="cta stone reveal">
-            <h2>Prêt à prendre le volant ? <span class="gradient-text">Réservez votre essai.</span></h2>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-                <a href="{{ route('contact') }}" class="btn btn-primary">Réserver un essai</a>
-                <a href="https://wa.me/{{ config('app.shop_whatsapp') }}" target="_blank" rel="noopener" class="btn btn-whatsapp">WhatsApp</a>
+        <div class="cta">
+            <h2>Essayez votre future voiture devant chez vous.</h2>
+            <div>
+                <a href="{{ route('contact') }}" class="btn btn-dark">Réserver un essai</a>
+                <a href="https://wa.me/{{ config('app.shop_whatsapp') }}" target="_blank" rel="noopener" class="btn btn-light">WhatsApp</a>
             </div>
         </div>
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script type="module" src="{{ asset('js/car3d.js') }}"></script>
-@endpush
