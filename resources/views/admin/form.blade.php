@@ -35,7 +35,7 @@
         </div>
         <div class="row">
             <div><label>Nom de la couleur</label><input name="color_name" required value="{{ old('color_name', $car->color_name) }}"></div>
-            <div><label>Teinte 3D</label><input type="color" name="color_hex" value="{{ old('color_hex', $car->color_hex) }}" style="height:50px;padding:4px"></div>
+            <div><label>Teinte (pastille de couleur)</label><input type="color" name="color_hex" value="{{ old('color_hex', $car->color_hex) }}" style="height:50px;padding:4px"></div>
         </div>
         <div><label>Photo (fichier)</label><input type="file" name="photo" accept="image/*"></div>
         <div><label>… ou adresse de l'image (URL ou chemin)</label><input name="image" value="{{ old('image', $car->image) }}" placeholder="https://… ou images/cars/ma-voiture.jpg"></div>

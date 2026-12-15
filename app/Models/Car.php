@@ -41,6 +41,35 @@ class Car extends Model
         return number_format($this->price, 0, ',', ' ').' FCFA';
     }
 
+    /** Mensualité indicative : 30 % d'apport, 60 mois, 9 % par an (le simulateur permet de tout changer). */
+    public function getMonthlyFromAttribute(): int
+    {
+        $loan = $this->price * 0.7;
+        $r = 0.09 / 12;
+        $n = 60;
+
+        return (int) (ceil($loan * $r / (1 - (1 + $r) ** -$n) / 500) * 500);
+    }
+
+    public function getMonthlyFormattedAttribute(): string
+    {
+        return number_format($this->monthly_from, 0, ',', ' ').' FCFA';
+    }
+
+    /** Données utiles au navigateur (comparateur, favoris, simulateurs). */
+    public function toClient(): array
+    {
+        return [
+            'slug' => $this->slug, 'name' => $this->name, 'brand' => $this->brand, 'model' => $this->model,
+            'year' => $this->year, 'price' => (int) $this->price, 'price_f' => $this->price_formatted,
+            'monthly_f' => $this->monthly_formatted, 'mileage' => (int) $this->mileage, 'fuel' => $this->fuel,
+            'transmission' => $this->transmission, 'body' => $this->body_type, 'power' => $this->power_hp,
+            'range' => $this->range_km, 'seats' => $this->seats, 'color' => $this->color_name,
+            'stock' => (int) $this->stock, 'image' => $this->image_url, 'url' => route('cars.show', $this->slug),
+            'features' => $this->features ?? [],
+        ];
+    }
+
     public function getImageUrlAttribute(): ?string
     {
         if (! $this->image) {

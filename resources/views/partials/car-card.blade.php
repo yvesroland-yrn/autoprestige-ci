@@ -1,24 +1,31 @@
-<a href="{{ route('cars.show', $car->slug) }}" class="car-card reveal" data-tilt style="--car-color: {{ $car->color_hex }}">
-    <div class="media">
+<article class="car-card reveal" data-car="{{ $car->slug }}" data-fuel="{{ $car->fuel }}">
+    <a href="{{ route('cars.show', $car->slug) }}" class="media" aria-label="{{ $car->name }}">
         @if ($car->image_url)
-            <img src="{{ $car->image_url }}" alt="{{ $car->name }}" loading="lazy">
+            <img src="{{ $car->image_url }}" alt="{{ $car->name }}, photo réelle" loading="lazy">
         @else
-            @include('partials.car-svg', ['color' => $car->color_hex])
+            <span class="no-photo">Photo à venir</span>
         @endif
-        <span class="tag {{ $car->mileage == 0 ? 'new' : '' }}">{{ $car->mileage == 0 ? '● Neuf' : number_format($car->mileage, 0, ',', ' ').' km' }}</span>
+        <span class="tag {{ $car->mileage == 0 ? 'new' : '' }}">{{ $car->mileage == 0 ? 'Neuf' : number_format($car->mileage, 0, ',', ' ').' km' }}</span>
+    </a>
+    <div class="card-actions">
+        <button class="icon-btn" data-fav="{{ $car->slug }}" aria-label="Ajouter {{ $car->name }} aux favoris" title="Favori">♥</button>
+        <button class="icon-btn" data-compare="{{ $car->slug }}" aria-label="Comparer {{ $car->name }}" title="Comparer">⇄</button>
     </div>
     <div class="body">
-        <div class="brand">{{ $car->brand }}</div>
-        <h3>{{ $car->model }}</h3>
+        <div class="brand">{{ $car->brand }} · {{ $car->year }}</div>
+        <h3><a href="{{ route('cars.show', $car->slug) }}">{{ $car->model }}</a></h3>
         <div class="specs">
-            <span>{{ $car->year }}</span>
             <span>{{ $car->fuel }}</span>
             @if ($car->power_hp)<span>{{ $car->power_hp }} ch</span>@endif
-            @if ($car->range_km)<span>{{ $car->range_km }} km auton.</span>@endif
+            @if ($car->range_km)<span>{{ number_format($car->range_km, 0, ',', ' ') }} km d'autonomie</span>@endif
+            <span>{{ $car->transmission }}</span>
         </div>
         <div class="foot">
-            <span class="price">{{ $car->price_formatted }}</span>
-            <span class="arrow">→</span>
+            <div>
+                <div class="price">{{ $car->price_formatted }}</div>
+                <div class="monthly">ou dès <b>{{ $car->monthly_formatted }}</b>/mois</div>
+            </div>
+            <a href="{{ route('cars.show', $car->slug) }}" class="arrow" aria-label="Voir {{ $car->name }}">→</a>
         </div>
     </div>
-</a>
+</article>
