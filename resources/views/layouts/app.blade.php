@@ -18,6 +18,7 @@
             <a href="{{ route('home') }}" class="logo">{{ config('app.name') }}</a>
             <nav class="nav-links" id="navLinks">
                 <a href="{{ route('cars.index') }}" class="{{ request()->routeIs('cars.*') ? 'active' : '' }}">Véhicules en stock</a>
+                <a href="{{ route('showroom') }}" class="nav-3d">Showroom 3D</a>
                 <a href="{{ route('home') }}#outils">Simulateurs</a>
                 <a href="{{ route('compare') }}" class="{{ request()->routeIs('compare') ? 'active' : '' }}">Comparer <span class="pill-count" data-compare-count hidden>0</span></a>
                 <a href="{{ route('cars.index') }}?favoris=1">Favoris <span class="pill-count" data-fav-count hidden>0</span></a>
@@ -41,6 +42,7 @@
             <div>
                 <h4>Acheter</h4>
                 <a href="{{ route('cars.index') }}">Véhicules en stock</a>
+                <a href="{{ route('showroom') }}">Showroom 3D</a>
                 <a href="{{ route('compare') }}">Comparateur</a>
                 <a href="{{ route('home') }}#outils">Simulateur de crédit</a>
             </div>

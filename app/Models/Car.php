@@ -10,7 +10,7 @@ class Car extends Model
     protected $fillable = [
         'slug', 'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
         'body_type', 'power_hp', 'range_km', 'seats', 'color_name', 'color_hex',
-        'description', 'image', 'features', 'featured', 'stock',
+        'description', 'image', 'model_3d', 'model_3d_exact', 'features', 'featured', 'stock',
     ];
 
     protected function casts(): array
@@ -18,6 +18,7 @@ class Car extends Model
         return [
             'features' => 'array',
             'featured' => 'boolean',
+            'model_3d_exact' => 'boolean',
         ];
     }
 
@@ -67,7 +68,18 @@ class Car extends Model
             'range' => $this->range_km, 'seats' => $this->seats, 'color' => $this->color_name,
             'stock' => (int) $this->stock, 'image' => $this->image_url, 'url' => route('cars.show', $this->slug),
             'features' => $this->features ?? [],
+            'color_hex' => $this->color_hex, 'description' => $this->description,
+            'glb' => $this->model_3d_url, 'glb_exact' => (bool) $this->model_3d_exact,
+            'monthly' => $this->monthly_from, 'showroom' => route('showroom', $this->slug),
         ];
+    }
+
+    /** Modèle 3D (.glb) du véhicule ; à défaut, le modèle d'illustration du showroom. */
+    public function getModel3dUrlAttribute(): string
+    {
+        $path = $this->model_3d ?: 'models/demo-car.glb';
+
+        return str_starts_with($path, 'http') ? $path : asset($path);
     }
 
     public function getImageUrlAttribute(): ?string

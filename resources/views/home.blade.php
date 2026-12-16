@@ -25,6 +25,7 @@
                 </select>
                 <button class="btn btn-dark">Voir les voitures</button>
             </form>
+            <a href="{{ route('showroom') }}" class="hero-3d">Entrer dans le showroom 3D <span aria-hidden="true">→</span></a>
         </div>
         @if ($first)
         <a href="{{ route('cars.show', $first->slug) }}" class="hero-photo" id="heroPhoto" data-slides='@json($slideData)'>
