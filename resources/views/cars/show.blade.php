@@ -40,6 +40,7 @@
                 <div><small>Garantie</small><strong>Incluse</strong></div>
             </div>
             <a href="#essai" class="btn btn-accent btn-block">Réserver un essai à domicile</a>
+            <a href="{{ route('showroom', $car->slug) }}" class="btn btn-ghost btn-block btn-3d">Voir en 3D dans le showroom</a>
             <div class="buybox-row">
                 <a class="btn btn-whatsapp" data-wa-quote target="_blank" rel="noopener" href="https://wa.me/{{ config('app.shop_whatsapp') }}">Devis WhatsApp</a>
                 <button class="icon-btn" data-fav="{{ $car->slug }}" aria-label="Ajouter aux favoris" title="Favori">♥</button>

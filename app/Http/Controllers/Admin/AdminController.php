@@ -114,6 +114,8 @@ class AdminController extends Controller
             'color_hex' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'description' => 'nullable|string|max:5000',
             'image' => 'nullable|string|max:500',
+            'model_3d' => 'nullable|string|max:500',
+            'model_3d_exact' => 'nullable|boolean',
             'photo' => 'nullable|image|max:5120',
             'features_text' => 'nullable|string|max:2000',
             'stock' => 'required|integer|min:0',
@@ -128,6 +130,7 @@ class AdminController extends Controller
         $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['brand'].' '.$data['model'].' '.Str::random(4));
         $data['features'] = array_values(array_filter(array_map('trim', explode("\n", $data['features_text'] ?? ''))));
         $data['featured'] = $request->boolean('featured');
+        $data['model_3d_exact'] = $request->boolean('model_3d_exact');
         unset($data['features_text'], $data['photo']);
 
         return $data;

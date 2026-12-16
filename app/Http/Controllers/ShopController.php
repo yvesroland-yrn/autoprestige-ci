@@ -99,6 +99,15 @@ class ShopController extends Controller
         return back()->with('success', 'Merci '.$data['name'].' ! Votre demande est bien reçue, un conseiller vous rappelle très vite.');
     }
 
+    public function showroom(?string $slug = null)
+    {
+        $cars = Catalog::all()->values();
+        $car = $slug ? ($cars->firstWhere('slug', $slug) ?? abort(404)) : $cars->first();
+        abort_unless($car, 404);
+
+        return view('showroom', ['car' => $car, 'cars' => $cars]);
+    }
+
     public function compare()
     {
         return view('compare', ['cars' => Catalog::all()->values()]);

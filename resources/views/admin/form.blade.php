@@ -39,6 +39,8 @@
         </div>
         <div><label>Photo (fichier)</label><input type="file" name="photo" accept="image/*"></div>
         <div><label>… ou adresse de l'image (URL ou chemin)</label><input name="image" value="{{ old('image', $car->image) }}" placeholder="https://… ou images/cars/ma-voiture.jpg"></div>
+        <div><label>Modèle 3D (.glb) : adresse ou chemin</label><input name="model_3d" value="{{ old('model_3d', $car->model_3d) }}" placeholder="https://… ou models/ma-voiture.glb (vide = modèle d'illustration)"></div>
+        <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="model_3d_exact" value="1" style="width:auto" @checked(old('model_3d_exact', $car->model_3d_exact))> Ce modèle 3D est bien celui de cette voiture (retire la mention « illustration »)</label>
         <div><label>Description</label><textarea name="description" rows="4">{{ old('description', $car->description) }}</textarea></div>
         <div><label>Équipements (un par ligne)</label><textarea name="features_text" rows="5">{{ old('features_text', implode("\n", $car->features ?? [])) }}</textarea></div>
         <div><label>Lien (slug, facultatif)</label><input name="slug" value="{{ old('slug', $car->slug) }}"></div>

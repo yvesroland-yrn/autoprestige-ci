@@ -9,6 +9,7 @@
     </a>
     <div class="card-actions">
         <button class="icon-btn" data-fav="{{ $car->slug }}" aria-label="Ajouter {{ $car->name }} aux favoris" title="Favori">♥</button>
+        <a class="icon-btn icon-3d" href="{{ route('showroom', $car->slug) }}" aria-label="Voir {{ $car->name }} en 3D" title="Voir en 3D">3D</a>
         <button class="icon-btn" data-compare="{{ $car->slug }}" aria-label="Comparer {{ $car->name }}" title="Comparer">⇄</button>
     </div>
     <div class="body">
