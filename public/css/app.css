@@ -389,3 +389,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .hero-3d:hover { color: var(--accent, #ff5b1f); }
 .sr-credit { color: #6f6c66; font-size: .72rem; margin-top: 8px; line-height: 1.4; }
 .sr-credit a { color: #9a968f; }
+/* Sans WebGL : vraie photo à la place de la 3D */
+.sr.no-webgl .sr-error, .sr.no-webgl .sr-views, .sr.no-webgl [data-f="paints"], .sr.no-webgl .sr-block, .sr.no-webgl .sr-toggle, .sr.no-webgl [data-f="photo"], .sr.no-webgl [data-f="credit"], .sr.no-webgl [data-f="illus"], .sr.no-webgl .sr-loader { display: none !important; }
+.sr.no-webgl .sr-photo { z-index: 1; cursor: default; background: #0c0c0c; }
+.sr.no-webgl .sr-photo span { font-size: 0; }
+.sr.no-webgl .sr-photo span::after { content: "Photo réelle · la 3D n'est pas disponible sur cet appareil"; font-size: .8rem; }

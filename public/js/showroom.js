@@ -13,14 +13,31 @@ let index = Math.max(0, cars.findIndex((c) => c.slug === root.dataset.current));
 const $ = (s) => root.querySelector(s);
 const $$ = (s) => [...root.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n) => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
+const PAINTS = [['Blanc Glacier', '#e9e8e4'], ['Noir Onyx', '#101114'], ['Gris Aurore', '#9c9a95'], ['Bleu Acier', '#3f5a7a'], ['Rouge Carmin', '#8e1b22'], ['Vert Forêt', '#2f5a3c']];
 
 // Rendu
 let renderer;
 try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (e) {
+    renderer = null;
+}
+if (!renderer) {
+    // Pas de WebGL : on garde la page utile avec la vraie photo, la fiche et la navigation.
     root.classList.add('no-webgl');
-    throw e;
+    const photo = $('.sr-photo');
+    const showPhoto = (i) => {
+        index = (i + cars.length) % cars.length;
+        renderPanel(cars[index]);
+        photo.hidden = !cars[index].image;
+        history.replaceState(null, '', cars[index].showroom);
+    };
+    $('[data-prev]').addEventListener('click', () => showPhoto(index - 1));
+    $('[data-next]').addEventListener('click', () => showPhoto(index + 1));
+    renderPanel(cars[index]);
+    photo.hidden = !cars[index].image;
+    throw new Error('WebGL indisponible : affichage photo.');
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -221,8 +238,6 @@ $$('[data-view]').forEach((b) => b.addEventListener('click', () => view(b.datase
 controls.addEventListener('start', () => { camGoal = null; $$('[data-view]').forEach((b) => b.classList.remove('on')); });
 
 // Interface
-const fmt = (n) => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
-const PAINTS = [['Blanc Glacier', '#e9e8e4'], ['Noir Onyx', '#101114'], ['Gris Aurore', '#9c9a95'], ['Bleu Acier', '#3f5a7a'], ['Rouge Carmin', '#8e1b22'], ['Vert Forêt', '#2f5a3c']];
 
 function renderPanel(c) {
     $('[data-f="brand"]').textContent = `${c.brand} · ${c.year} · ${c.body}`;
@@ -249,7 +264,7 @@ function renderPanel(c) {
     $('[data-f="count"]').textContent = `${index + 1} / ${cars.length}`;
     $('[data-f="prevName"]').textContent = cars[(index - 1 + cars.length) % cars.length].name;
     $('[data-f="nextName"]').textContent = cars[(index + 1) % cars.length].name;
-    paintWall((c.brand || 'A').trim().charAt(0).toUpperCase());
+    if (renderer) paintWall((c.brand || 'A').trim().charAt(0).toUpperCase());
     document.title = `${c.name} en 3D · Showroom`;
 }
 
